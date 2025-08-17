@@ -1,0 +1,12 @@
+SSMIamPolicy:
+  Effect: Allow
+  Action:
+    - ssm:GetParameter
+    - ssm:GetParameters
+    - kms:Decrypt
+  Resource:
+    - arn:aws:ssm:${self:provider.region}:${aws:accountId}:parameter/google/client_id
+    - arn:aws:ssm:${self:provider.region}:${aws:accountId}:parameter/google/client_secret
+    - arn:aws:ssm:${self:provider.region}:${aws:accountId}:parameter/google/redirect_uri
+    - arn:aws:ssm:${self:provider.region}:${aws:accountId}:parameter/jwt/secret
+    - arn:aws:ssm:${self:provider.region}:${aws:accountId}:parameter/state/secret

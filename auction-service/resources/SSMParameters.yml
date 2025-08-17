@@ -1,0 +1,35 @@
+SSMParameters:
+  GoogleClientIdParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /google/client_id
+      Type: SecureString
+      Value: ${env:GOOGLE_CLIENT_ID}
+
+  GoogleClientSecretParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /google/client_secret
+      Type: SecureString
+      Value: ${env:GOOGLE_CLIENT_SECRET}
+
+  GoogleRedirectUriParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /google/redirect_uri
+      Type: String
+      Value: ${env:GOOGLE_REDIRECT_URI}
+
+  JWTSecretParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /jwt/secret
+      Type: SecureString
+      Value: ${env:JWT_SECRET}
+
+  StateSecretParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: /state/secret
+      Type: SecureString
+      Value: ${env:STATE_SECRET}

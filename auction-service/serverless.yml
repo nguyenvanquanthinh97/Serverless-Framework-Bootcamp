@@ -1,0 +1,100 @@
+service: auction-service
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  memorySize: 256
+  stage: ${opt:stage, 'dev'}
+  region: ap-southeast-1
+  environment:
+    AUCTION_TABLE_NAME: ${self:custom.AuctionTable.name}
+    AUCTIONS_BUCKET_NAME: ${self:custom.AuctionsBucket.name}
+    USER_TABLE_NAME: ${self:custom.UserTable.name}
+    MAIL_QUEUE_URL: ${self:custom.MailQueue.url}
+    GOOGLE_CLIENT_ID: ${ssm:/google/client_id}
+    GOOGLE_CLIENT_SECRET: ${ssm:/google/client_secret}
+    GOOGLE_REDIRECT_URI: ${ssm:/google/redirect_uri}
+    JWT_SECRET: ${ssm:/jwt/secret}
+    STATE_SECRET: ${ssm:/state/secret}
+  iamRoleStatements:
+    - ${file(iam/AuctionTable.yml):AuctionTableIam}
+    - ${file(iam/UserTable.yml):UserTableIam}
+    - ${file(iam/MailQueueIAM.yml):MailQueueIAM}
+    - ${file(iam/SSMParameters.yml):SSMIamPolicy}
+    - ${file(iam/AuctionsBucketIAM.yml):AuctionsBucketIAM}
+
+resources:
+  Resources:
+    AuctionTable: ${file(resources/AuctionTable.yml):AuctionTable}
+    UserTable: ${file(resources/UserTable.yml):UserTable}
+    AuctionsBucket: ${file(resources/AuctionsBucket.yml):AuctionsBucket}
+    AuctionsBucketPolicy: ${file(resources/AuctionsBucket.yml):AuctionsBucketPolicy}
+
+functions:
+  authorizer:
+    handler: src/handlers/authorizer.authorizer
+
+  createAuction:
+    handler: src/handlers/createAuction.handler
+    events:
+      - http:
+          method: POST
+          path: /auction
+          authorizer: authorizer
+  getAuctions:
+    handler: src/handlers/getAuctions.handler
+    events:
+      - http:
+          method: GET
+          path: /auctions
+          authorizer: authorizer
+  getAuction:
+    handler: src/handlers/getAuction.handler
+    events:
+      - http:
+          method: GET
+          path: /auction/{id}
+          authorizer: authorizer
+  placeBid:
+    handler: src/handlers/placeBid.handler
+    events:
+      - http:
+          method: PATCH
+          path: /auction/{id}/bid
+          authorizer: authorizer
+  uploadAuctionPicture:
+    handler: src/handlers/uploadAuctionPicture.handler
+    events:
+      - http:
+          method: PATCH
+          path: auction/{id}/picture
+          authorizer: authorizer
+  processAuctions:
+    handler: src/handlers/processAuctions.handler
+    events:
+      - schedule: rate(1 minute)
+  googleLogin:
+    handler: src/handlers/googleLogin.googleLogin
+    events:
+      - http:
+          method: GET
+          path: /auth/google
+  googleLoginCallback:
+    handler: src/handlers/googleLogin.googleLoginCallback
+    events:
+      - http:
+          method: GET
+          path: /auth/google/callback
+
+custom:
+  AuctionTable:
+    name: !Ref AuctionTable
+    arn: !GetAtt AuctionTable.Arn
+  UserTable:
+    name: !Ref UserTable
+    arn: !GetAtt UserTable.Arn
+  MailQueue:
+    arn: ${cf:notification-service-${self:provider.stage}.MailQueueArn}
+    url: ${cf:notification-service-${self:provider.stage}.MailQueueUrl}
+  AuctionsBucket:
+    name: auction-bucket-unique23131231-${self:provider.stage}

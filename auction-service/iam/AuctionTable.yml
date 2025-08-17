@@ -1,0 +1,15 @@
+AuctionTableIam:
+  Effect: Allow
+  Action:
+    - dynamodb:PutItem
+    - dynamodb:Scan
+    - dynamodb:GetItem
+    - dynamodb:UpdateItem
+    - dynamodb:Query
+  Resource:
+    - ${self:custom.AuctionTable.arn}
+    - Fn::Join:
+        - '/'
+        - - ${self:custom.AuctionTable.arn}
+          - index
+          - statusAndEndingAt
